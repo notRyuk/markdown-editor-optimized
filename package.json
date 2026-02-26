@@ -156,7 +156,8 @@
           "type": "boolean",
           "default": true,
           "order": 5,
-          "description": "Enable the auto-save while editing."
+          "description": "Enable the auto-save while editing.",
+          "deprecated": "This setting will be removed in v0.1.13."
         },
         "markdownEditorOptimized.vimMode.enabled": {
           "type": "boolean",

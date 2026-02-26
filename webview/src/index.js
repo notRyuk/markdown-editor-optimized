@@ -222,15 +222,15 @@ taskBtn.dataset.action = 'task';
 taskBtn.title = 'Task';
 taskBtn.appendChild(createElement(ListTodo, { width: 18, height: 18 }));
 
-let autoSaveEnabled = true;
+// let autoSaveEnabled = true;
 let vimModeEnabled = false;
 
-const autoSaveBtn = document.createElement('button');
-autoSaveBtn.type = 'button';
-autoSaveBtn.className = 'format-button toggle-button is-active';
-autoSaveBtn.dataset.action = 'autoSave';
-autoSaveBtn.title = 'Auto Save';
-autoSaveBtn.appendChild(createElement(Save, { width: 18, height: 18 }));
+// const autoSaveBtn = document.createElement('button');
+// autoSaveBtn.type = 'button';
+// autoSaveBtn.className = 'format-button toggle-button is-active';
+// autoSaveBtn.dataset.action = 'autoSave';
+// autoSaveBtn.title = 'Auto Save';
+// autoSaveBtn.appendChild(createElement(Save, { width: 18, height: 18 }));
 
 let lineNumbersVisible = true;
 let gitChangesGutterVisible = true;
@@ -256,10 +256,10 @@ gitChangesGutterBtn.dataset.action = 'gitChangesGutter';
 gitChangesGutterBtn.title = 'Hide Git Changes Gutter';
 gitChangesGutterBtn.appendChild(createElement(GitCompare, { width: 18, height: 18 }));
 
-const updateAutoSaveUI = () => {
-  autoSaveBtn.classList.toggle('is-active', autoSaveEnabled);
-  autoSaveBtn.title = `Auto Save`;
-};
+// const updateAutoSaveUI = () => {
+//   autoSaveBtn.classList.toggle('is-active', autoSaveEnabled);
+//   autoSaveBtn.title = `Auto Save`;
+// };
 
 const updateLineNumbersUI = () => {
   lineNumbersBtn.classList.toggle('is-active', lineNumbersVisible);
@@ -273,11 +273,11 @@ const updateGitChangesGutterUI = () => {
   gitChangesGutterBtn.title = gitChangesGutterVisible ? 'Hide Git Changes' : 'Show Git Changes';
 };
 
-const toggleAutoSave = () => {
-  autoSaveEnabled = !autoSaveEnabled;
-  updateAutoSaveUI();
-  vscode.postMessage({ type: 'setAutoSave', enabled: autoSaveEnabled });
-};
+// const toggleAutoSave = () => {
+//   autoSaveEnabled = !autoSaveEnabled;
+//   updateAutoSaveUI();
+//   vscode.postMessage({ type: 'setAutoSave', enabled: autoSaveEnabled });
+// };
 
 const persistModeState = () => {
   vscode.setState({ mode: currentMode });
@@ -503,7 +503,7 @@ const requestExport = (format) => {
   vscode.postMessage({ type: 'exportDocument', format });
 };
 
-rightGroup.append(outlineBtn, findToggleBtn, lineNumbersBtn, gitChangesGutterBtn, autoSaveBtn, exportWrapper);
+rightGroup.append(outlineBtn, findToggleBtn, lineNumbersBtn, gitChangesGutterBtn, exportWrapper);
 
 const modeGroup = document.createElement('div');
 modeGroup.className = 'mode-group';
@@ -1457,10 +1457,10 @@ const handleInit = (message) => {
   } else {
     setEditorTextSafely(message.text, 'init');
   }
-  if (typeof message.autoSave === 'boolean') {
-    autoSaveEnabled = message.autoSave;
-    updateAutoSaveUI();
-  }
+  // if (typeof message.autoSave === 'boolean') {
+  //   autoSaveEnabled = message.autoSave;
+  //   updateAutoSaveUI();
+  // }
   if (typeof message.lineNumbers === 'boolean') {
     setLineNumbersVisible(message.lineNumbers, { post: false });
   }
@@ -1610,17 +1610,17 @@ window.addEventListener('message', (event) => {
     inFlightText = null;
     flushChanges();
     maybeSaveAfterSync();
-    if (autoSaveEnabled && !inFlight && pendingText === syncedText) {
-      vscode.postMessage({ type: 'saveDocument' });
-    }
+    // if (autoSaveEnabled && !inFlight && pendingText === syncedText) {
+    //   vscode.postMessage({ type: 'saveDocument' });
+    // }
     return;
   }
 
-  if (message.type === 'autoSaveChanged') {
-    autoSaveEnabled = message.enabled;
-    updateAutoSaveUI();
-    return;
-  }
+  // if (message.type === 'autoSaveChanged') {
+  //   autoSaveEnabled = message.enabled;
+  //   updateAutoSaveUI();
+  //   return;
+  // }
 
   if (message.type === 'lineNumbersChanged') {
     setLineNumbersVisible(message.enabled, { post: false });
@@ -1833,7 +1833,7 @@ hrBtn.addEventListener('click', () => handleFormatAction('hr'));
 linkBtn.addEventListener('click', () => handleFormatAction('link'));
 wikiLinkBtn.addEventListener('click', () => handleFormatAction('wikiLink'));
 imageBtn.addEventListener('click', () => handleFormatAction('image'));
-autoSaveBtn.addEventListener('click', toggleAutoSave);
+// autoSaveBtn.addEventListener('click', toggleAutoSave);
 exportHtmlOption.addEventListener('click', () => {
   requestExport('html');
 });

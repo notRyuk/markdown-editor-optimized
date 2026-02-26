@@ -22,17 +22,17 @@ import type { ExportStyleEnvironment } from './export/runtime';
 const VIEW_TYPE = 'markdownEditorOptimized.editor';
 const EXTENSION_CONFIG_SECTION = 'markdownEditorOptimized';
 const ACTIVE_EDITOR_CONTEXT_KEY = 'markdownEditorOptimized.activeEditor';
-const AUTO_SAVE_SETTING_KEY = 'autoSave.enabled';
+// const AUTO_SAVE_SETTING_KEY = 'autoSave.enabled';
 const LINE_NUMBERS_SETTING_KEY = 'lineNumbers.visible';
 const GIT_CHANGES_GUTTER_SETTING_KEY = 'gitChanges.visible';
 const VIM_MODE_SETTING_KEY = 'vimMode.enabled';
-const AUTO_SAVE_LEGACY_SETTING_KEY = 'autoSave.visibility';
+// const AUTO_SAVE_LEGACY_SETTING_KEY = 'autoSave.visibility';
 const LINE_NUMBERS_LEGACY_ENABLED_SETTING_KEY = 'lineNumbers.enabled';
 const LINE_NUMBERS_LEGACY_SETTING_KEY = 'lineNumbers.visibility';
 const GIT_CHANGES_GUTTER_LEGACY_VISIBLE_SETTING_KEY = 'gitChanges.visibility';
 const GIT_CHANGES_GUTTER_LEGACY_VISIBILITY_SETTING_KEY = 'gitChangesGutter.visibility';
 const GIT_CHANGES_GUTTER_LEGACY_SETTING_KEY = 'gitChangesGutter.enabled';
-const AUTO_SAVE_KEY = 'autoSaveEnabled';
+// const AUTO_SAVE_KEY = 'autoSaveEnabled';
 const LINE_NUMBERS_KEY = 'lineNumbersEnabled';
 const GIT_CHANGES_GUTTER_KEY = 'gitChangesGutterEnabled';
 const VIM_MODE_KEY = 'vimModeEnabled';
@@ -40,10 +40,10 @@ const WIKI_LINK_SCHEME = 'meo-wiki:';
 type EditorMode = 'live' | 'source';
 type OutlinePosition = 'left' | 'right';
 
-type AutoSaveChangedMessage = {
-  type: 'autoSaveChanged';
-  enabled: boolean;
-};
+// type AutoSaveChangedMessage = {
+//   type: 'autoSaveChanged';
+//   enabled: boolean;
+// };
 
 type LineNumbersChangedMessage = {
   type: 'lineNumbersChanged';
@@ -134,10 +134,10 @@ type ExportSnapshotErrorMessage = {
   message: string;
 };
 
-type SetAutoSaveMessage = {
-  type: 'setAutoSave';
-  enabled: boolean;
-};
+// type SetAutoSaveMessage = {
+//   type: 'setAutoSave';
+//   enabled: boolean;
+// };
 
 type SetLineNumbersMessage = {
   type: 'setLineNumbers';
@@ -369,7 +369,7 @@ class MarkdownWebviewProvider implements vscode.CustomTextEditorProvider {
   private lastActivePanel: vscode.WebviewPanel | null = null;
   private exportSnapshotRequestCounter = 0;
 
-  constructor(private readonly context: vscode.ExtensionContext) {}
+  constructor(private readonly context: vscode.ExtensionContext) { }
 
   async initializeGitWatcher(): Promise<void> {
     const watcher = await createGitApiWatcher((repoRootFsPath) => {
@@ -436,11 +436,8 @@ class MarkdownWebviewProvider implements vscode.CustomTextEditorProvider {
   }
 
   async handleConfigurationChanged(event: vscode.ConfigurationChangeEvent): Promise<void> {
-    if (
-      event.affectsConfiguration(`markdownEditorOptimized.${AUTO_SAVE_SETTING_KEY}`) ||
-      event.affectsConfiguration(`markdownEditorOptimized.${AUTO_SAVE_LEGACY_SETTING_KEY}`)
-    ) {
-      this.broadcastAutoSaveChanged(getAutoSaveEnabled(this.context));
+    if (event.affectsConfiguration(`files.autoSave`)) {
+      this.broadcastAutoSaveChanged(getVSCodeAutoSaveConfig() !== "off");
     }
 
     if (
@@ -677,7 +674,7 @@ class MarkdownWebviewProvider implements vscode.CustomTextEditorProvider {
     };
 
     const sendInit = async (): Promise<boolean> => {
-      const autoSave = getAutoSaveEnabled(this.context);
+      const autoSave = getVSCodeAutoSaveConfig() !== "off";
       const lineNumbers = getLineNumbersEnabled(this.context);
       const gitChangesGutter = getGitChangesGutterEnabled(this.context);
       const vimMode = getVimModeEnabled(this.context);
@@ -843,11 +840,11 @@ class MarkdownWebviewProvider implements vscode.CustomTextEditorProvider {
         case 'setMode':
           mode = raw.mode;
           return;
-        case 'setAutoSave':
-          await vscode.workspace
-            .getConfiguration(EXTENSION_CONFIG_SECTION)
-            .update(AUTO_SAVE_SETTING_KEY, raw.enabled, vscode.ConfigurationTarget.Global);
-          return;
+        // case 'setAutoSave':
+        //   await vscode.workspace
+        //     .getConfiguration(EXTENSION_CONFIG_SECTION)
+        //     .update(AUTO_SAVE_SETTING_KEY, raw.enabled, vscode.ConfigurationTarget.Global);
+        //   return;
         case 'setLineNumbers':
           await vscode.workspace
             .getConfiguration(EXTENSION_CONFIG_SECTION)
@@ -1313,8 +1310,8 @@ async function resolveGitBlameForRequest(
     };
   }
   const historicalBlame = await getGitBlameForLine({
-    repoRoot: baseline.repoRoot,
-    gitPath: baseline.gitPath,
+    repoRoot: baseline.repoRoot as string,
+    gitPath: baseline.gitPath as string,
     lineNumber: historicalLineNumber,
     revision: baseline.headOid || 'HEAD'
   });
@@ -1849,8 +1846,14 @@ function getThemeSettings(): ThemeSettings {
   };
 }
 
-function getAutoSaveEnabled(context: vscode.ExtensionContext): boolean {
-  return getToggleSettingValue(context, AUTO_SAVE_SETTING_KEY, AUTO_SAVE_KEY, [AUTO_SAVE_LEGACY_SETTING_KEY]);
+// function getAutoSaveEnabled(context: vscode.ExtensionContext): boolean {
+//   return getToggleSettingValue(context, AUTO_SAVE_SETTING_KEY, AUTO_SAVE_KEY, [AUTO_SAVE_LEGACY_SETTING_KEY]);
+// }
+
+function getVSCodeAutoSaveConfig(): string {
+  const config = vscode.workspace.getConfiguration('files');
+  const autoSave = config.get<string>('autoSave', 'off');
+  return autoSave;
 }
 
 function getLineNumbersEnabled(context: vscode.ExtensionContext): boolean {
@@ -1918,7 +1921,7 @@ function replaceFileExtension(filePath: string, ext: '.html' | '.pdf'): string {
 }
 
 async function migrateLegacyToggleSettings(context: vscode.ExtensionContext): Promise<void> {
-  await migrateLegacyToggleSetting(context, AUTO_SAVE_SETTING_KEY, AUTO_SAVE_KEY);
+  // await migrateLegacyToggleSetting(context, AUTO_SAVE_SETTING_KEY, AUTO_SAVE_KEY);
   await migrateLegacyToggleSetting(context, LINE_NUMBERS_SETTING_KEY, LINE_NUMBERS_KEY);
   await migrateLegacyToggleSetting(context, GIT_CHANGES_GUTTER_SETTING_KEY, GIT_CHANGES_GUTTER_KEY);
 }
@@ -2046,7 +2049,7 @@ function hasThemeKeyValueAtTarget(
   return false;
 }
 
-export function deactivate(): void {}
+export function deactivate(): void { }
 
 async function syncEditorAssociations(useAsDefault: boolean): Promise<void> {
   const config = vscode.workspace.getConfiguration('workbench');
